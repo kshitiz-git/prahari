@@ -41,7 +41,7 @@ class Settings:
 
     # storage
     data_dir: Path = Path(os.getenv("PRAHARI_DATA_DIR", "data"))
-    gallery_file: Path = Path(os.getenv("PRAHARI_GALLERY_FILE", "data/gallery.npy"))
+    gallery_file: Path = Path(os.getenv("PRAHARI_GALLERY_FILE", "data/gallery.npz"))
     gallery_meta_file: Path = Path(os.getenv("PRAHARI_GALLERY_META", "data/gallery_meta.json"))
     graph_state_file: Path = Path(os.getenv("PRAHARI_GRAPH_STATE", "data/graph_state.json"))
     metadata_db: Path = Path(os.getenv("PRAHARI_METADATA_DB", "data/events.db"))

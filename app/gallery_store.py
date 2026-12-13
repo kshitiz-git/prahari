@@ -45,7 +45,7 @@ class GalleryEntry:
 
 
 class GalleryStore:
-    """In-memory gallery with on-disk persistence (npy vectors + json metadata)."""
+    """In-memory gallery with on-disk persistence (npz vectors without pickle + json metadata)."""
 
     def __init__(self, vec_path: Path, meta_path: Path) -> None:
         self.vec_path = vec_path
@@ -67,10 +67,13 @@ class GalleryStore:
         vecs: Dict = {}
         if self.vec_path.exists():
             try:
-                vecs = np.load(self.vec_path, allow_pickle=True).item()
+                vecs = self._read_vectors(self.vec_path)
             except Exception as exc:  # noqa: BLE001
                 log.warning("gallery vectors unreadable (%s); metadata only", exc)
                 vecs = {}
+        legacy = self.vec_path.with_suffix(".npy")
+        if not vecs and legacy.exists() and legacy != self.vec_path:
+            log.warning("ignoring %s: the old pickle-based gallery format is no longer loaded; re-enroll subjects", legacy)
         if not isinstance(vecs, dict):
             vecs = {}
 
@@ -122,7 +125,35 @@ class GalleryStore:
         }
         self.meta_path.parent.mkdir(parents=True, exist_ok=True)
         self.meta_path.write_text(json.dumps(meta, indent=2))
-        np.save(self.vec_path, vecs, allow_pickle=True)
+        self._write_vectors(self.vec_path, vecs)
+
+    # Vectors are stored as plain float32 arrays in an .npz, never as a pickled object: np.load with
+    # allow_pickle=True runs code from the file, so a tampered gallery file could take over the server.
+    # Names, threat levels and associates live in the JSON metadata file.
+
+    @staticmethod
+    def _write_vectors(path: Path, vecs: Dict) -> None:
+        ids = list(vecs)
+        arrays = {"ids": np.array(ids, dtype=str)}
+        for i, sid in enumerate(ids):
+            for key, short in (("face_vec", "face"), ("body_vec", "body")):
+                if vecs[sid].get(key) is not None:
+                    arrays[f"{short}_{i}"] = np.asarray(vecs[sid][key], dtype=np.float32)
+        tmp = path.with_name(path.stem + ".tmp.npz")
+        np.savez(tmp, **arrays)
+        tmp.replace(path)
+
+    @staticmethod
+    def _read_vectors(path: Path) -> Dict:
+        with np.load(path, allow_pickle=False) as z:
+            ids = [str(x) for x in z["ids"]]
+            return {
+                sid: {
+                    "face_vec": z[f"face_{i}"] if f"face_{i}" in z.files else None,
+                    "body_vec": z[f"body_{i}"] if f"body_{i}" in z.files else None,
+                }
+                for i, sid in enumerate(ids)
+            }
 
     # ---------- mutations ----------
 

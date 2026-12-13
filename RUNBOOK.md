@@ -217,7 +217,7 @@ pipeline.
 | `PRAHARI_DEVICE` | `auto` | `auto` uses the GPU only when a CUDA torch actually sees one; force with `cuda` / `cpu` |
 | `PRAHARI_CORS_ORIGINS` | `localhost:5173,127.0.0.1:5173` | comma-separated |
 
-Data lives in `data/`: `gallery.npy`, `gallery_meta.json`, `events.db`,
+Data lives in `data/`: `gallery.npz`, `gallery_meta.json`, `events.db`,
 `graph_state.json`. All of it survives a restart. Delete the folder to reset.
 
 ---
