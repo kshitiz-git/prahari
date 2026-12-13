@@ -131,7 +131,7 @@ wipes an embedding it could not recompute.
 
 ```bash
 # terminal 1 — backend
-uvicorn main:app --host 0.0.0.0 --port 8000
+uvicorn main:app --host 127.0.0.1 --port 8000
 
 # terminal 2 — frontend
 cd web && npm run dev        # http://localhost:5173
@@ -144,7 +144,7 @@ cd web && npm run dev        # http://localhost:5173
 ```bash
 # Windows CMD
 set PRAHARI_CAMERA=data\samples\people-walking.mp4
-uvicorn main:app --host 0.0.0.0 --port 8000
+uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
 No clip ships with the repo (`data/` is git-ignored) — drop any mp4 of people

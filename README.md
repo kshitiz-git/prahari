@@ -58,7 +58,7 @@ cd prahari
 # backend (Windows: .venv\Scripts\activate)
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn main:app --host 0.0.0.0 --port 8000
+uvicorn main:app --host 127.0.0.1 --port 8000
 
 # frontend, in a second terminal
 cd web && npm install && npm run dev
@@ -80,7 +80,7 @@ pip install -r requirements-ml.txt
 pip install "torch==2.13.0+cu126" "torchvision==0.28.0+cu126" \
     --index-url https://download.pytorch.org/whl/cu126
 python scripts/download_weights.py      # YOLOv11, buffalo_l, OSNet
-uvicorn main:app --host 0.0.0.0 --port 8000
+uvicorn main:app --host 127.0.0.1 --port 8000
 ```
 
 Enroll someone from the webcam (stop the backend first, it holds the camera):
@@ -110,6 +110,10 @@ To run on a recorded video, point `PRAHARI_CAMERA` at an mp4 file; it loops.
 | `FRD.md` | dashboard panels, data sources and design rules |
 | `MODELS.md` | each model, how to install it, how enrollment works |
 | `RUNBOOK.md` | running, verifying and troubleshooting |
+
+## Security notes
+
+The API has no login: anyone who can reach port 8000 can enroll or delete watchlist subjects and watch the feed. Every command here binds to `127.0.0.1`, so only your own machine can reach it. To show it on another device, bind to your LAN address only on a network you trust, and put a login in front of it before any real use. The watchlist gallery (`data/`) holds face and body embeddings of real people: keep it out of git and delete it when you are done.
 
 ## Limits
 
