@@ -1,0 +1,28 @@
+# PRAHARI model stack (TDR.md § 11). Install on the RTX 4060 laptop only.
+# Install AFTER requirements.txt. Every one of these is optional at runtime:
+# whatever fails to load is reported by GET /health and the pipeline degrades
+# to the scripted demo feed instead of refusing to start.
+#
+# Verified working on Python 3.13.14 (Windows, 2026-08-23) with the versions
+# below — insightface 1.0.1 and torchreid 0.2.5 both ship 3.13 wheels now.
+# Note torchreid on PyPI nests its modules under torchreid.reid.*, unlike the
+# deep-person-reid source tree; app/models_loader.py handles both.
+#
+# torch: the plain wheel is CPU-only and gives ~10 fps. For the GPU build pick
+# the CUDA channel your driver supports, e.g. for an RTX 4060 on CUDA 12/13:
+#   pip install "torch==2.13.0+cu126" torchvision --index-url https://download.pytorch.org/whl/cu126
+# Stay on a cu12x channel: onnxruntime-gpu links against CUDA 12 + cuDNN 9, so
+# a cu13x torch would install nvidia-*-cu13 libs that InsightFace cannot use.
+
+ultralytics            # YOLOv8/v11 + ByteTrack/BoT-SORT
+insightface            # buffalo_l: SCRFD detector + ArcFace r50
+onnxruntime-gpu==1.22.0  # InsightFace runtime; 1.23+ wants CUDA 13 DLLs, 1.22 is the CUDA 12 build
+                         # never install plain `onnxruntime` next to it — it shadows the GPU DLLs
+torch
+torchvision
+torchreid              # OSNet body ReID (repo: KaiyangZhou/deep-person-reid)
+gdown                  # pulls the MSMT17 ReID checkpoint in download_weights.py
+
+# optional, only if the gallery grows past a few hundred subjects
+# faiss-cpu
+# qdrant-client

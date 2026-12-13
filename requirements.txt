@@ -1,0 +1,8 @@
+# PRAHARI backend — core runtime.
+# Installing only this file gives you a working server + the scripted demo feed.
+# The GPU model stack lives in requirements-ml.txt (see RUNBOOK.md § 1).
+fastapi
+uvicorn[standard]
+python-multipart
+numpy
+opencv-python

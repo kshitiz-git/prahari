@@ -1,0 +1,17 @@
+# python
+.venv/
+prahari/
+__pycache__/
+*.pyc
+
+# node
+web/node_modules/
+web/dist/
+
+# runtime data — the gallery, event log and graph state are per-machine
+data/
+weights/
+
+# tooling artifacts
+graphify-out/
+.playwright-mcp/
